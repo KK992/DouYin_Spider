@@ -34,7 +34,12 @@ def handle_work_info(data):
     follower_count = data['author']['follower_count'] if 'follower_count' in data['author'] else '未知'
     total_favorited = data['author']['total_favorited'] if 'total_favorited' in data['author'] else '未知'
     aweme_count = data['author']['aweme_count'] if 'aweme_count' in data['author'] else '未知'
-    user_id = data['author']['unique_id'] if 'unique_id' in data['author'] else '未知'
+    if 'unique_id' in data['author'] and data['author']['unique_id']:
+        user_id = data['author']['unique_id'] 
+    elif 'short_id' in data['author'] and data['author']['short_id']:
+        user_id = data['author']['short_id'] 
+    else :
+        user_id = '未知'
     user_age = data['author']['user_age'] if 'user_age' in data['author'] else '未知'
     gender = data['author']['gender'] if 'gender' in data['author'] else '未知'
     if gender == 1:
@@ -196,7 +201,7 @@ def download_work(work_info, path, save_choice):
             download_media(save_path, f'image_{i}', work_info['images'][i]['download_url_list'][0], 'image')
     elif work_type == '视频' and save_choice in ['media', 'media-video', 'all']:
         download_media(save_path, 'cover', work_info['video_cover'], 'image')
-        download_media(save_path, 'video', work_info['video_addr'], 'video', headers={"accept":"*/*","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh-CN,zh;q=0.9","cache-control":"no-cache","connection":"keep-alive","host":"v26-webf.douyinvod.com","origin":"https://www.douyin.com","pragma":"no-cache","referer":"https://www.douyin.com/","sec-ch-ua":"""Google Chrome";v="153", "Not_A Brand";v="8", "Chromium";v="153""","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"""macOS""","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"none","sec-fetch-storage-access":"active","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"})
+        download_media(save_path, 'video', work_info['video_addr'], 'video', headers={"accept":"*/*","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh-CN,zh;q=0.9","cache-control":"no-cache","connection":"keep-alive","origin":"https://www.douyin.com","pragma":"no-cache","referer":"https://www.douyin.com/","sec-ch-ua":"""Google Chrome";v="153", "Not_A Brand";v="8", "Chromium";v="153""","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"""macOS""","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"none","sec-fetch-storage-access":"active","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"})
     logger.info(f'作品 {work_info["work_id"]} 下载完成，保存路径: {save_path}')
     return save_path
 
