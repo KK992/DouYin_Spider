@@ -21,9 +21,9 @@ class WebCrawler:
         self.options.add_argument("--disable-gpu")
         self.options.add_argument("--window-size=1920,1080")  # 设置标准分辨率
 
-        #ser =ChromeDriverManager().install()
-        #service = Service(ser)
-        service = Service('/Users/kangkai/.wdm/drivers/chromedriver/mac64/155.0.8059.84/chromedriver-mac-x64/chromedriver')
+        ser =ChromeDriverManager().install()
+        service = Service(ser)
+        #service = Service('/Users/kangkai/.wdm/drivers/chromedriver/mac64/155.0.8059.84/chromedriver-mac-x64/chromedriver')
         self.driver = webdriver.Chrome(service=service, options=self.options)
         
         # 创建截图保存目录
