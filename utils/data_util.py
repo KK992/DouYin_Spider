@@ -36,7 +36,7 @@ def handle_work_info(data):
     aweme_count = data['author']['aweme_count'] if 'aweme_count' in data['author'] else '未知'
     if 'unique_id' in data['author'] and data['author']['unique_id']:
         user_id = data['author']['unique_id'] 
-    elif 'short_id' in data['author'] and data['author']['short_id']:
+    elif 'short_id' in data['author'] and data['author']['short_id']and data['author']['short_id'] != 0:
         user_id = data['author']['short_id'] 
     else :
         user_id = '未知'
