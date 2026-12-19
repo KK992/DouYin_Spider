@@ -1,11 +1,39 @@
 import os
 import requests
 import base64
+from datetime import datetime, timezone
+import hashlib
 
 
 class AutomatedAdvertisingCollection:
     
     apiHost = os.getenv('SJZHLW_SERVICE_HOST')
+    accountId = ''
+    accountScrct = ''
+
+    @classmethod
+    def user_login(cls, username, password):
+        api = f'{cls.apiHost}/Api/User/LoginUser'
+        try:
+            jsondata = {
+                "AccountId":username,
+                "AccountSecret":password,
+                "TimeStamp":int(datetime.now(timezone.utc).timestamp())
+            }
+            response = requests.post(api, json=jsondata)
+            response.encoding = 'utf-8'
+            responseJson = response.json()
+            if response.status_code == 200 and responseJson["Success"] == True:
+                print("用户登录成功",responseJson)
+                cls.accountId = responseJson["Data"]["LoginName"]
+                cls.accountScrct = responseJson["Data"]["Password"]
+                return True
+            else:
+                print(f"用户登录失败：{responseJson['Message']}")
+                return False
+        except Exception as e:
+            print("用户登录发生异常:", str(e))
+            return False
 
     @classmethod
     def upload_file(cls, filePath:str, **kwargs):
@@ -24,7 +52,15 @@ class AutomatedAdvertisingCollection:
             data = {
                
             }
-            response = requests.post(api, data=data, files = files)
+
+            ts = int(datetime.now(timezone.utc).timestamp())
+            h = hashlib.sha1(f"{cls.accountScrct}_{str(ts)}".encode("utf-8"))
+            headers = {
+                'AccountId':cls.accountId,
+                'TimeStamp':str(ts),
+                'Token':h.hexdigest().upper()
+            }
+            response = requests.post(api, data=data, files = files, headers = headers)
             if response.status_code == 200 and response.json()["Success"] == True:
                 print("文件上传成功！服务器返回:", response.json())
                 return response.json()
@@ -60,7 +96,14 @@ class AutomatedAdvertisingCollection:
                 "name": file_name,
                 "type": file_type
             }
-            response = requests.post(api,json = jsondata)
+            ts = int(datetime.now(timezone.utc).timestamp())
+            h = hashlib.sha1(f"{cls.accountScrct}_{str(ts)}".encode("utf-8"))
+            headers = {
+                'AccountId':cls.accountId,
+                'TimeStamp':str(ts),
+                'Token':h.hexdigest().upper()
+            }
+            response = requests.post(api,json = jsondata, headers = headers)
             if response.status_code == 200 and response.json()["Success"] == True:
                 print("文件上传成功！服务器返回:", response.json())
                 return response.json()
@@ -86,7 +129,14 @@ class AutomatedAdvertisingCollection:
         api = f'{cls.apiHost}/Api/AutomatedAdvertisingCollection/AddDYAdvertising';
         try:
             jsonData = advJson
-            response = requests.post(api,json=jsonData)
+            ts = int(datetime.now(timezone.utc).timestamp())
+            h = hashlib.sha1(f"{cls.accountScrct}_{str(ts)}".encode("utf-8"))
+            headers = {
+                'AccountId':cls.accountId,
+                'TimeStamp':str(ts),
+                'Token':h.hexdigest().upper()
+            }
+            response = requests.post(api,json=jsonData,headers=headers)
             if response.status_code == 200 and response.json()["Success"] == True:
                 print("抖音广告上传成功！服务器返回:", response.json())
                 return response.json()

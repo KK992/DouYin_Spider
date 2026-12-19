@@ -1,6 +1,7 @@
 # coding=utf-8
 import json
 import os
+import sys
 from loguru import logger
 
 from dy_apis.douyin_api import DouyinAPI
@@ -199,6 +200,11 @@ if __name__ == '__main__':
         dy_live/server.py 为监听抖音直播的入口文件，可以直接运行
         感谢star和follow
     """
+
+    username = input("请输入用户名")
+    password = input("请输入密码")
+    if(AutomatedAdvertisingCollection.user_login(username=username,password=password) == False):
+        sys.exit(0)
 
     auth, base_path = init()
 
