@@ -181,17 +181,24 @@ class Data_Spider():
                 # 1.判断video_addr与images字段是否有数据，没有数据放弃本次添加
                 if len(infojson_data["images"]) == 0 and infojson_data["video_addr"] == "":
                     logger.info(f"缺少images与video_addr数据，停止上传")
+                    shutil.rmtree(user_work_dir)
                     continue
+                # 2.上传广告信息
                 aac_res = AutomatedAdvertisingCollection.AddDYAdvertising(infojson_data)
-                # 2.成功上传判断是否要删除本地数据
                 if aac_res["Success"] == True:
-                    logger.info(f"上传成功")
-                    # 删除数据
-                    if del_local_file == True:
-                        shutil.rmtree(user_work_dir)
-                        logger.info(f"删除文件夹：{user_work_dir}")
+                    logger.info(f"上传成功！")
                 else:
                     logger.info(f'上传失败：{aac_res["Message"]}')     
+                 # 3.删除作品文件夹
+                if del_local_file == True:
+                    shutil.rmtree(user_work_dir)
+                    logger.info(f"删除文件夹：{user_work_dir}")
+            # 4.删除用户文件夹
+            if del_local_file == True:
+                shutil.rmtree(user_dir)
+                logger.info(f"删除用户文件夹：{user_dir}")
+        
+            
 
 if __name__ == '__main__':
     """
@@ -200,6 +207,25 @@ if __name__ == '__main__':
         dy_live/server.py 为监听抖音直播的入口文件，可以直接运行
         感谢star和follow
     """
+
+    os.makedirs("logs", exist_ok=True)
+    logger.remove()
+    logger.add(
+    sys.stdout,
+    level="INFO",
+    format="<green>{time:YYYY-MM-DD HH:mm:ss}</green> | <level>{level: <8}</level> | <cyan>{name}</cyan>:<cyan>{function}</cyan>:<cyan>{line}</cyan> - <level>{message}</level>"
+)
+    logger.add(
+    "logs/app_{time:YYYY-MM-DD}.log",  # 文件名带日期
+    level="DEBUG",                     # 文件里记录更详细的 DEBUG 级别
+    rotation="00:00",                  # 每天零点自动切分新文件
+    retention="30 days",               # 自动删除 30 天前的旧日志
+    compression="zip",                 # 旧日志自动压缩为 zip 归档
+    encoding="utf-8",                  # 必写，防止中文乱码
+    enqueue=True,                      # 开启异步线程安全写入（防阻塞）
+    format="{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name}:{function}:{line} - {message}"
+)
+
 
     username = input("请输入用户名")
     password = input("请输入密码")
